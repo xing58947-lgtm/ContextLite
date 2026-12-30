@@ -1,0 +1,25 @@
+{
+  "name": "contextlite",
+  "version": "1.1.0",
+  "description": "Offline code context packer and redaction preview",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js",
+    "format": "prettier --write *.js *.css"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@lezer/javascript": "^1.5.8",
+    "@lezer/python": "^1.1.22",
+    "gpt-tokenizer": "^3.4.0",
+    "ignore": "^7.0.18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

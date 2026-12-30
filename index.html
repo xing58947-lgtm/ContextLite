@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ContextLite · 1.1</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="34" height="34">
+          <rect width="36" height="36" rx="10" fill="#087d67" />
+          <path d="m18 7 11 6-11 6-11-6z" fill="white" />
+          <path
+            d="m7 18 11 6 11-6M7 23l11 6 11-6"
+            stroke="#b0f5d4"
+            stroke-width="2.1"
+            stroke-linejoin="round"
+            fill="none"
+          /></svg
+        >ContextLite <small>v1.1</small>
+      </div>
+      <span class="grow"></span
+      ><span class="online" data-icon="shield" data-t="local"></span
+      ><button id="lang">EN</button
+      ><button id="theme" data-icon="moon" aria-label="Theme"></button>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1 data-t="title"></h1>
+          <p data-t="sub"></p>
+        </div>
+        <span class="grow"></span>
+        <div class="actions">
+          <button id="demo" data-icon="spark" data-t="example"></button
+          ><button id="paste" data-icon="paste" data-t="paste"></button
+          ><button
+            id="open"
+            data-icon="folder"
+            class="primary"
+            data-t="open"
+          ></button>
+        </div>
+      </section>
+      <input hidden type="file" id="folder" webkitdirectory multiple /><input
+        hidden
+        type="file"
+        id="files"
+        multiple
+      />
+      <section id="stats">
+        <div>
+          <label data-t="input"></label><strong id="before">0</strong
+          ><small id="selection"></small>
+        </div>
+        <div>
+          <label data-t="result"></label><strong id="after">0</strong
+          ><small id="saved"></small>
+        </div>
+        <div>
+          <label data-t="privacy"></label><strong id="hits">0</strong
+          ><small id="hitdetail"></small>
+        </div>
+        <div>
+          <label data-t="usage"></label>
+          <div class="usage">
+            <b id="percent">0%</b><small id="cap"></small>
+          </div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+      </section>
+      <section id="work">
+        <aside class="tree">
+          <h2>
+            <span data-icon="layers" data-t="files"></span
+            ><span class="grow"></span
+            ><button id="add" data-icon="plus" data-t="add"></button>
+          </h2>
+          <div class="treebar">
+            <input id="all" type="checkbox" aria-label="Select all" /><b
+              id="root"
+            ></b
+            ><span class="grow"></span
+            ><button id="clear" data-icon="trash"></button>
+          </div>
+          <div class="scroll" id="list"></div>
+          <footer id="excluded"></footer>
+        </aside>
+        <article>
+          <h2>
+            <span data-icon="code" data-t="preview"></span
+            ><span id="sample"></span><span class="grow"></span
+            ><select id="format" aria-label="Format">
+              <option value="md">Markdown</option>
+              <option value="xml">XML</option>
+            </select>
+          </h2>
+          <div id="view" class="scroll" tabindex="0">
+            <pre id="code"></pre>
+            <div id="empty">
+              <span data-icon="upload"></span><b data-t="drop"></b>
+              <p data-t="limits"></p>
+            </div>
+          </div>
+          <footer>
+            <span id="status" role="status"></span><span class="grow"></span
+            ><button id="export" data-icon="download" data-t="export"></button
+            ><button
+              class="primary"
+              id="copy"
+              data-icon="copy"
+              data-t="copy"
+            ></button>
+          </footer>
+        </article>
+        <aside class="options">
+          <h2><span data-icon="sliders" data-t="settings"></span></h2>
+          <div class="scroll">
+            <label for="budget" data-t="budget"></label
+            ><input
+              type="number"
+              id="budget"
+              value="16000"
+              min="1"
+              max="2000000"
+            />
+            <div class="chips" id="chips"></div>
+            <label for="mode" data-t="mode"></label
+            ><select id="mode">
+              <option value="full" data-t="full"></option>
+              <option value="compact" selected data-t="compact"></option>
+              <option value="outline" data-t="outline"></option>
+            </select>
+            <p id="hint"></p>
+            <label for="focus" data-t="focus"></label
+            ><input
+              id="focus"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="150"
+            />
+            <p data-t="rank"></p>
+            <div class="notice">
+              <b data-icon="shield" data-t="notice"></b>
+              <p data-t="check"></p>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <div class="meta">
+        <span data-t="method"></span><span class="grow"></span
+        ><button id="about" data-t="about"></button>
+      </div>
+    </main>
+    <dialog id="dialog">
+      <form method="dialog">
+        <h2 data-t="paste"></h2>
+        <textarea autocomplete="off" id="raw" spellcheck="false"></textarea>
+        <footer>
+          <button value="cancel" data-t="cancel"></button
+          ><button value="ok" class="primary" data-t="process"></button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="info">
+      <form method="dialog">
+        <h2>ContextLite 1.1</h2>
+        <pre id="notices"></pre>
+        <footer><button class="primary">OK</button></footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+ContextLite 1.1.0  |  Windows x64
+
+解压后双击 ContextLite.exe，建议先点“载入示例”。
+如果系统不允许运行未签名的程序，直接用新版 Edge 或 Chrome 打开 ContextLite.html。
+两种方式功能相同，都不需要安装 Node.js。可选命令行工具 contextlite.cjs 需要 Node.js 22+。
+导出前请自己复核，规则不能保证找到全部敏感信息。
+中文说明见 README.zh-CN.md。示例演示在 docs/demo.gif。
+启动器只缓存内置界面。关闭后可删除 %LOCALAPPDATA%\ContextLite 文件夹。
+
+Extract and launch ContextLite.exe, or open ContextLite.html in Chrome or Edge.
+The Windows launcher is unsigned. The optional CLI needs Node.js 22+.
+Try Load demo first. Review the full pack before sharing. See README.md and SECURITY.md.

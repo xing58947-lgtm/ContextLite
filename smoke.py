@@ -1,0 +1,71 @@
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from tempfile import TemporaryDirectory
+with sync_playwright() as p, TemporaryDirectory() as tmp:
+ b=p.chromium.launch(executable_path=os.getenv('CHROME'))
+ page=b.new_page(viewport={'width':1440,'height':930},locale='zh-CN')
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on('console',lambda m:print(m.text[:180]))
+ page.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
+ page.goto(Path('dist/ContextLite.html').resolve().as_uri())
+ page.set_default_timeout(5000)
+ def ready():
+  page.wait_for_selector('#export:enabled')
+ page.click('#demo')
+ page.wait_for_timeout(850)
+ print(errors,page.inner_text('#status'),page.inner_text('#toast'))
+ ready()
+ print(page.inner_text('#stats'))
+ page.locator('.row.folder').filter(has_text="src").locator('input').uncheck()
+ ready()
+ assert 'src/client' not in page.inner_text('#code')
+ page.locator('.row.folder').filter(has_text="src").locator('input').check()
+ ready()
+ page.click('#lang')
+ assert page.inner_text("#copy")=="Copy"
+ page.click('#theme')
+ page.select_option('#mode','outline')
+ ready()
+ assert 'getRelease' in page.inner_text('#code')
+ page.select_option('#format','xml');ready()
+ page.locator('#chips button').first.click();ready()
+ assert 'More 0.1%' in page.inner_text('#saved')
+ page.fill('#budget','800');ready()
+ assert "return fetch" not in page.inner_text("#code")
+ page.select_option('#format','xml')
+ ready()
+ with page.expect_download() as d:page.click('#export')
+ xml=Path(d.value.path()).read_text()
+ assert '<context>' in xml and 'demo.internal' not in xml
+ page.click('#paste')
+ page.fill('#raw','email: test@example.org')
+ page.click('button[value=ok]')
+ ready()
+ assert 'REDACTED_EMAIL' in page.inner_text('#code')
+ page.on('dialog',lambda d:d.accept())
+ root=Path(tmp)
+ for name in ['ok.txt','.env','skip.txt','node_modules/x.txt','.gitignore']:
+  f=root/name;f.parent.mkdir(exist_ok=True);f.write_text('skip.txt' if name=='.gitignore' else name)
+ page.set_input_files('#folder',str(root))
+ ready()
+ print(page.inner_text('#code'))
+ assert page.locator('.row input').count()==1
+ page.locator('.row input').uncheck()
+ page.click('#paste')
+ page.fill('#raw','another note')
+ page.click('button[value=ok]')
+ ready()
+ assert 'ok.txt' not in page.inner_text('#code')
+ assert 'another note' in page.inner_text('#code')
+ assert page.locator('#list input:checked').count()==1
+ page.fill('#budget','1')
+ page.wait_for_timeout(450)
+ assert not page.is_enabled('#copy')
+ page.click('#clear')
+ page.set_viewport_size({'width':390,'height':844})
+ assert page.evaluate('document.documentElement.scrollWidth<=390')
+ print(errors)
+ assert not errors
+ b.close()

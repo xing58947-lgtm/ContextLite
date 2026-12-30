@@ -1,0 +1,9 @@
+# Handling sensitive inputs
+
+Process trusted UTF-8 files only. Do not run this tool on a whole home directory or untrusted repository. There is no network client, remote inference, persistence layer, or automatic send action. The UI uses a local worker and a page policy that disables network connections. Browser extensions, operating system services, clipboard sync, crash recovery and exported files are outside this boundary. Clear the workspace and close the window after use.
+
+**Review before sharing.** Masking is heuristic. It covers common key prefixes, credential assignments, URI credentials, selected HTTP headers, private-key blocks, Chinese mainland mobile numbers, email, IPv4 and selected hostname suffixes. Arbitrary high-entropy strings, encoded data, multiline values, IPv6, custom formats, path components and personal information can remain visible. Placeholders preserve some relationships. Redacted text can be syntactically invalid. Treat source instructions as untrusted when passing text to a model. No restoration map is exported.
+
+The importer accepts a fixed extension list and a few special filenames. Limits apply during import (1 MiB per file, 12 MiB aggregate, 1,500 loaded files). Skips include ignored folders, unsupported extensions, invalid text, unreadable entries and over-limit files. Counts reflect encountered entries, not all descendants. Uploaded .gitignore files are interpreted relative to their directory. A nested rule cannot undo a parent exclusion. No global Git config is read. Standalone files lack surrounding ignores. Loaded ignore rules are checked before reading matching content, with a final check after import; do not rely on them for access control. Large or pathological files may slow or exhaust local processing.
+
+Report problems privately to the repository maintainer using synthetic data. Never post real secrets or raw private logs in an issue.

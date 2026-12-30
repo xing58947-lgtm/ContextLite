@@ -1,0 +1,50 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/ContextLite.exe launcher_windows.go
+      - run: cp -r README* START.txt LICENSE CHANGELOG.md SECURITY.md docs dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ContextLite-Windows-x64
+          path: dist/
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release ContextLite v1.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ContextLite-Windows-x64
+          path: ContextLite-1.1.0-Windows-x64
+      - name: Publish tested artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          zip -qr ContextLite-1.1.0-Windows-x64.zip ContextLite-1.1.0-Windows-x64
+          cp ContextLite-1.1.0-Windows-x64/ContextLite.html .
+          cp ContextLite-1.1.0-Windows-x64/docs/demo.mp4 ContextLite-demo.mp4
+          cp ContextLite-1.1.0-Windows-x64/contextlite.cjs .
+          sha256sum ContextLite-1.1.0-Windows-x64.zip ContextLite.html contextlite.cjs ContextLite-demo.mp4 > SHA256SUMS.txt
+          gh release create v1.1.0 --target "$GITHUB_SHA" --title "ContextLite v1.1.0 · Offline context packer" --notes "Windows x64 用户下载 ZIP 解压后启动。也可直接下载 ContextLite.html，用 Edge 或 Chrome 打开。应用离线处理，请在分享前核对脱敏结果。Windows 程序未签名。
+
+          Download the Windows ZIP or open ContextLite.html in Chrome or Edge. The CLI requires Node.js 22+. This release adds folder selection, persistent exclusions within a session, improved masking and a short walkthrough. Review your export before sharing." ContextLite-1.1.0-Windows-x64.zip ContextLite.html contextlite.cjs ContextLite-demo.mp4 SHA256SUMS.txt
